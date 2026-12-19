@@ -1,0 +1,711 @@
+
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard | MediQueue{% endblock %}
+
+{% block content %}
+
+<div class="mq-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="mq-sidebar">
+        <a href="/" class="mq-dashboard-logo">
+            <span class="mq-dashboard-logo-icon">✚</span>
+            <span>Medi<span>Queue</span></span>
+        </a>
+
+        <div class="mq-sidebar-label">WORKSPACE</div>
+
+        <nav class="mq-sidebar-nav">
+            <a href="#overview" class="active">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#current">
+                <span>♙</span> Current Patient
+            </a>
+            <a href="#queue">
+                <span>☷</span> Waiting Queue
+            </a>
+        </nav>
+
+        <div class="mq-sidebar-bottom">
+            <div class="mq-sidebar-doctor">
+                <div class="mq-doctor-avatar">DR</div>
+                <div>
+                    <strong>{{ clinic["doctor_name"] }}</strong>
+                    <small>Doctor Account</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('doctor_logout') }}">
+                <button type="submit" class="mq-sidebar-logout">
+                    ↪ Log out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="mq-dashboard-main" id="overview">
+
+        <header class="mq-dashboard-topbar">
+            <div>
+                <p class="mq-dashboard-eyebrow">MEDIQUEUE / MANAGEMENT</p>
+                <h1>Dashboard Overview</h1>
+                <p class="mq-dashboard-subtitle">
+                    Welcome back, {{ clinic["doctor_name"] }}
+                </p>
+            </div>
+
+            <div class="mq-topbar-right">
+                <div class="mq-date-card">
+                    <span>▦</span>
+                    {{ today }}
+                </div>
+                <div class="mq-live-pill">
+                    <i></i> Live System
+                </div>
+            </div>
+        </header>
+
+        <!-- QUEUE STATUS -->
+        <section class="mq-queue-banner" id="queueBanner">
+            <div class="mq-banner-icon">✚</div>
+
+            <div class="mq-banner-info">
+                <strong id="queueStatusText">Loading queue status...</strong>
+                <span>Manage patient access to your clinic</span>
+            </div>
+
+            <button id="toggleQueueButton"
+                    type="button"
+                    onclick="toggleQueue()">
+                Loading...
+            </button>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="mq-stat-grid">
+
+            <article class="mq-stat-card purple">
+                <div class="mq-stat-top">
+                    <span>Total Patients Today</span>
+                    <span class="mq-stat-icon">▦</span>
+                </div>
+                <strong id="totalTodayCount">0</strong>
+                <small>All queue entries today</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card blue">
+                <div class="mq-stat-top">
+                    <span>Waiting Patients</span>
+                    <span class="mq-stat-icon">◷</span>
+                </div>
+                <strong id="waitingCount">0</strong>
+                <small>Patients in the queue</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card green">
+                <div class="mq-stat-top">
+                    <span>In Consultation</span>
+                    <span class="mq-stat-icon">♙</span>
+                </div>
+                <strong id="currentCount">0</strong>
+                <small>Currently with the doctor</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card orange">
+                <div class="mq-stat-top">
+                    <span>Completed</span>
+                    <span class="mq-stat-icon">✓</span>
+                </div>
+                <strong id="completedCount">0</strong>
+                <small>Finished consultations</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card purple">
+                <div class="mq-stat-top">
+                    <span>Average Waiting</span>
+                    <span class="mq-stat-icon">◴</span>
+                </div>
+                <strong id="averageWait">—</strong>
+                <small>Minutes before consultation</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card blue">
+                <div class="mq-stat-top">
+                    <span>Average Consultation</span>
+                    <span class="mq-stat-icon">◷</span>
+                </div>
+                <strong id="averageConsultation">—</strong>
+                <small>Minutes per consultation</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+            <article class="mq-stat-card orange">
+                <div class="mq-stat-top">
+                    <span>Skipped</span>
+                    <span class="mq-stat-icon">↗</span>
+                </div>
+                <strong id="skippedCount">0</strong>
+                <small>Skipped queue entries</small>
+                <div class="mq-stat-decoration"></div>
+            </article>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="mq-analytics-grid">
+
+            <article class="mq-panel mq-activity-panel">
+                <div class="mq-panel-heading">
+                    <div>
+                        <p class="mq-panel-label">QUEUE ANALYTICS</p>
+                        <h2>Today's Activity</h2>
+                    </div>
+                    <span class="mq-panel-tag">LIVE DATA</span>
+                </div>
+
+                <div class="mq-chart-summary">
+                    <div>
+                        <strong id="activityTotal">0</strong>
+                        <span>Total queue entries</span>
+                    </div>
+                    <div class="mq-chart-legend">
+                        <span><i class="legend-waiting"></i> Waiting</span>
+                        <span><i class="legend-completed"></i> Completed</span>
+                    </div>
+                </div>
+
+                <div class="mq-bars" id="activityBars">
+                    <div class="mq-bar-item">
+                        <div class="mq-bar-track">
+                            <span class="mq-bar waiting-bar" style="height:20%"></span>
+                            <span class="mq-bar completed-bar" style="height:10%"></span>
+                        </div>
+                        <small>Waiting</small>
+                    </div>
+                    <div class="mq-bar-item">
+                        <div class="mq-bar-track">
+                            <span class="mq-bar waiting-bar" style="height:20%"></span>
+                            <span class="mq-bar completed-bar" style="height:10%"></span>
+                        </div>
+                        <small>Completed</small>
+                    </div>
+                    <div class="mq-bar-item">
+                        <div class="mq-bar-track">
+                            <span class="mq-bar waiting-bar" style="height:20%"></span>
+                            <span class="mq-bar completed-bar" style="height:10%"></span>
+                        </div>
+                        <small>Today</small>
+                    </div>
+                </div>
+
+                <p class="mq-chart-note">
+                    Live overview of the current queue distribution.
+                </p>
+            </article>
+
+            <article class="mq-panel mq-distribution-panel">
+                <div class="mq-panel-heading">
+                    <div>
+                        <p class="mq-panel-label">PATIENT OVERVIEW</p>
+                        <h2>Queue Distribution</h2>
+                    </div>
+                    <span class="mq-distribution-icon">◉</span>
+                </div>
+
+                <div class="mq-donut-area">
+                    <div class="mq-donut" id="queueDonut">
+                        <div class="mq-donut-center">
+                            <strong id="distributionTotal">0</strong>
+                            <span>Patients</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mq-distribution-legend">
+                    <div>
+                        <i class="legend-waiting"></i>
+                        <span>Waiting</span>
+                        <strong id="legendWaiting">0</strong>
+                    </div>
+                    <div>
+                        <i class="legend-completed"></i>
+                        <span>Completed</span>
+                        <strong id="legendCompleted">0</strong>
+                    </div>
+                    <div>
+                        <i class="legend-skipped"></i>
+                        <span>Skipped</span>
+                        <strong id="legendSkipped">0</strong>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- CURRENT PATIENT -->
+        <section class="mq-current-panel" id="current">
+
+            <div class="mq-current-heading">
+                <div>
+                    <p class="mq-panel-label">PATIENT MANAGEMENT</p>
+                    <h2>Current Consultation</h2>
+                </div>
+                <span class="mq-consultation-status">
+                    <i></i> LIVE
+                </span>
+            </div>
+
+            <div class="mq-current-content">
+                <div class="mq-current-person">
+                    <div class="mq-current-avatar">♙</div>
+                    <div>
+                        <span>NOW IN CONSULTATION</span>
+                        <h3 id="currentPatientName">No patient currently</h3>
+                        <p id="currentPatientNumber">
+                            Call the next patient to begin
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mq-current-actions">
+                    <button id="callNextButton"
+                            class="mq-call-button"
+                            type="button"
+                            onclick="callNext()">
+                        <span>＋</span> Call Next Patient
+                    </button>
+
+                    <button id="finishButton"
+                            class="mq-finish-button"
+                            type="button"
+                            onclick="finishConsultation()"
+                            disabled>
+                        ✓ Complete Consultation
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- WAITING QUEUE -->
+        <section class="mq-panel mq-waiting-panel" id="queue">
+
+            <div class="mq-panel-heading">
+                <div>
+                    <p class="mq-panel-label">PATIENT MANAGEMENT</p>
+                    <h2>Waiting Queue</h2>
+                    <p class="mq-table-subtitle">
+                        Manage and monitor today's patients.
+                    </p>
+                </div>
+
+                <span class="mq-live-pill">
+                    <i></i> Updating
+                </span>
+            </div>
+
+            <div class="mq-table-wrapper">
+                <table class="mq-table">
+                    <thead>
+                        <tr>
+                            <th>QUEUE NO.</th>
+                            <th>PATIENT NAME</th>
+                            <th>PHONE NUMBER</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="waitingPatients">
+                        <tr>
+                            <td colspan="5" class="mq-empty-cell">
+                                Loading patients...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mq-table-footer">
+                <span>Queue information refreshes automatically.</span>
+                <span>Refresh interval: 5 seconds</span>
+            </div>
+
+        </section>
+
+        <footer class="mq-dashboard-footer">
+            <span>© 2026 MediQueue · Doctor Management System</span>
+            <span>Secure Doctor Portal</span>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+const queueApi = "{{ url_for('doctor_queue_api') }}";
+const callApi = "{{ url_for('doctor_call_next') }}";
+const finishApi = "{{ url_for('doctor_finish') }}";
+const skipBase = "{{ url_for('doctor_skip', patient_id=0) }}";
+const toggleApi = "{{ url_for('doctor_toggle_queue') }}";
+
+let queueIsOpen = true;
+let consultationIsActive = false;
+
+
+function formatMinutes(value) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const minutes = Number(value);
+
+    if (!Number.isFinite(minutes)) {
+        return "—";
+    }
+
+    return minutes.toFixed(1) + " min";
+}
+
+
+function updateDonut(waiting, completed, skipped) {
+    const total = waiting + completed + skipped;
+    const donut = document.getElementById("queueDonut");
+
+    document.getElementById("distributionTotal").textContent = total;
+    document.getElementById("legendWaiting").textContent = waiting;
+    document.getElementById("legendCompleted").textContent = completed;
+    document.getElementById("legendSkipped").textContent = skipped;
+
+    if (total === 0) {
+        donut.style.background =
+            "conic-gradient(#25314d 0deg 360deg)";
+        return;
+    }
+
+    const waitingDeg = waiting / total * 360;
+    const completedDeg = completed / total * 360;
+    const skippedDeg = skipped / total * 360;
+
+    donut.style.background = `
+        conic-gradient(
+            #7165ff 0deg ${waitingDeg}deg,
+            #25d6c0 ${waitingDeg}deg ${waitingDeg + completedDeg}deg,
+            #ffbd69 ${waitingDeg + completedDeg}deg 360deg
+        )
+    `;
+}
+
+
+function updateActivity(waiting, completed, totalToday) {
+    document.getElementById("activityTotal").textContent = totalToday;
+
+    const bars = document.getElementById("activityBars");
+    bars.replaceChildren();
+
+    const maxValue = Math.max(waiting, completed, 1);
+
+    const values = [
+        {label: "Waiting", waiting: waiting, completed: 0},
+        {label: "Completed", waiting: 0, completed: completed},
+        {label: "Today", waiting: waiting, completed: completed}
+    ];
+
+    values.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "mq-bar-item";
+
+        const track = document.createElement("div");
+        track.className = "mq-bar-track";
+
+        const waitingBar = document.createElement("span");
+        waitingBar.className = "mq-bar waiting-bar";
+
+        const completedBar = document.createElement("span");
+        completedBar.className = "mq-bar completed-bar";
+
+        waitingBar.style.height =
+            (item.waiting / maxValue * 100) + "%";
+
+        completedBar.style.height =
+            (item.completed / maxValue * 100) + "%";
+
+        track.append(waitingBar, completedBar);
+
+        const label = document.createElement("small");
+        label.textContent = item.label;
+
+        row.append(track, label);
+        bars.appendChild(row);
+    });
+}
+
+
+async function refreshQueue() {
+    try {
+        const response = await fetch(queueApi, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load queue");
+        }
+
+        const data = await response.json();
+
+        queueIsOpen = data.is_open;
+        consultationIsActive = Boolean(data.current);
+
+        const waiting = Number(data.waiting_count || 0);
+        const completed = Number(data.completed || 0);
+        const skipped = Number(data.skipped || 0);
+        const current = Number(data.in_consultation || 0);
+        const totalToday = Number(data.total_today || 0);
+
+        document.getElementById("totalTodayCount").textContent =
+            totalToday;
+
+        document.getElementById("waitingCount").textContent =
+            waiting;
+
+        document.getElementById("currentCount").textContent =
+            current;
+
+        document.getElementById("completedCount").textContent =
+            completed;
+
+        document.getElementById("skippedCount").textContent =
+            skipped;
+
+        document.getElementById("averageWait").textContent =
+            formatMinutes(data.average_wait_minutes);
+
+        document.getElementById("averageConsultation").textContent =
+            formatMinutes(data.average_consultation_minutes);
+
+
+        // Queue banner
+        document.getElementById("queueStatusText").textContent =
+            queueIsOpen
+                ? "Your queue is currently open"
+                : "Your queue is currently closed";
+
+        document.getElementById("queueBanner").classList.toggle(
+            "is-closed", !queueIsOpen
+        );
+
+        document.getElementById("toggleQueueButton").textContent =
+            queueIsOpen ? "Close Queue" : "Open Queue";
+
+
+        // Current patient
+        const currentName =
+            document.getElementById("currentPatientName");
+
+        const currentNumber =
+            document.getElementById("currentPatientNumber");
+
+        if (data.current) {
+            currentName.textContent = data.current.full_name;
+
+            currentNumber.textContent =
+                "Queue number #" + data.current.queue_number;
+        } else {
+            currentName.textContent = "No patient currently";
+
+            currentNumber.textContent =
+                "Call the next patient to begin";
+        }
+
+
+        // Buttons
+        document.getElementById("callNextButton").disabled =
+            !queueIsOpen || consultationIsActive || waiting === 0;
+
+        document.getElementById("finishButton").disabled =
+            !consultationIsActive;
+
+
+        // Analytics
+        updateDonut(waiting, completed, skipped);
+
+        updateActivity(waiting, completed, totalToday);
+
+
+        // Waiting patients table
+        const tbody = document.getElementById("waitingPatients");
+        tbody.replaceChildren();
+
+        if (!data.waiting || data.waiting.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 5;
+            cell.className = "mq-empty-cell";
+            cell.textContent = "No patients are waiting right now.";
+
+            row.appendChild(cell);
+            tbody.appendChild(row);
+
+        } else {
+            data.waiting.forEach(patient => {
+                const row = document.createElement("tr");
+
+                const number = document.createElement("td");
+                const numberBadge = document.createElement("span");
+
+                numberBadge.className = "mq-number-badge";
+                numberBadge.textContent = "#" + patient.queue_number;
+
+                number.appendChild(numberBadge);
+
+                const name = document.createElement("td");
+                name.textContent = patient.full_name;
+
+                const phone = document.createElement("td");
+                phone.textContent = patient.phone || "—";
+
+                const status = document.createElement("td");
+                const statusBadge = document.createElement("span");
+
+                statusBadge.className = "mq-patient-status";
+                statusBadge.textContent = "Waiting";
+
+                status.appendChild(statusBadge);
+
+                const action = document.createElement("td");
+                const button = document.createElement("button");
+
+                button.textContent = "Skip";
+                button.className = "mq-skip-button";
+                button.type = "button";
+
+                button.addEventListener("click", () => {
+                    skipPatient(patient.id);
+                });
+
+                action.appendChild(button);
+
+                row.append(number, name, phone, status, action);
+                tbody.appendChild(row);
+            });
+        }
+
+    } catch (error) {
+        document.getElementById("queueStatusText").textContent =
+            "Connection problem. Retrying...";
+    }
+}
+
+
+async function sendPost(url, body = {}) {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+    });
+
+    return await response.json();
+}
+
+
+async function callNext() {
+    const button = document.getElementById("callNextButton");
+    button.disabled = true;
+
+    try {
+        const result = await sendPost(callApi);
+
+        if (!result.success) {
+            alert(result.message);
+        }
+
+        await refreshQueue();
+
+    } catch (error) {
+        alert("Could not contact the server.");
+        await refreshQueue();
+    }
+}
+
+
+async function finishConsultation() {
+    const button = document.getElementById("finishButton");
+    button.disabled = true;
+
+    try {
+        const result = await sendPost(finishApi);
+
+        if (!result.success) {
+            alert(result.message);
+        }
+
+        await refreshQueue();
+
+    } catch (error) {
+        alert("Could not contact the server.");
+        await refreshQueue();
+    }
+}
+
+
+async function skipPatient(patientId) {
+    if (!confirm("Are you sure you want to skip this patient?")) {
+        return;
+    }
+
+    try {
+        const result = await sendPost(
+            skipBase.replace("/0", "/" + patientId)
+        );
+
+        if (!result.success) {
+            alert(result.message);
+        }
+
+        await refreshQueue();
+
+    } catch (error) {
+        alert("Could not contact the server.");
+    }
+}
+
+
+async function toggleQueue() {
+    const button = document.getElementById("toggleQueueButton");
+    button.disabled = true;
+
+    try {
+        const result = await sendPost(toggleApi, {
+            is_open: !queueIsOpen
+        });
+
+        if (result.success) {
+            await refreshQueue();
+        } else {
+            alert(result.message || "Could not update queue status.");
+        }
+
+    } catch (error) {
+        alert("Could not update queue status.");
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+refreshQueue();
+setInterval(refreshQueue, 5000);
+
+</script>
+
+{% endblock %}

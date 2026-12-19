@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+
+{% block title %}Track Your Queue | MediQueue{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="tracking-card">
+
+        <p class="eyebrow">MEDIQUEUE / LIVE TRACKING</p>
+        <h1>Your Queue Ticket</h1>
+        <p class="muted-text">
+            Keep this page open to follow your position.
+        </p>
+
+        <div class="ticket-number">
+            <span>Your number</span>
+            <strong>#{{ booking["queue_number"] }}</strong>
+        </div>
+
+        <div class="tracking-info">
+            <div class="tracking-info-item">
+                <span>Patient</span>
+                <strong>{{ booking["full_name"] }}</strong>
+            </div>
+
+            <div class="tracking-info-item">
+                <span>Booking date</span>
+                <strong>{{ booking["queue_date"] }}</strong>
+            </div>
+        </div>
+
+        <div class="people-ahead-card">
+            <strong id="peopleAhead">{{ people_ahead }}</strong>
+            <span>People ahead of you</span>
+        </div>
+
+        <div class="tracking-status">
+            <span class="status-dot"></span>
+            <strong id="bookingStatus">Loading status...</strong>
+        </div>
+
+        <p id="currentNumber" class="current-number"></p>
+        <p id="queueMessage" class="tracking-message">
+            Updating your queue information...
+        </p>
+
+        {% if booking["status"] == "waiting" %}
+        <form method="POST"
+              action="{{ url_for('cancel_booking_route', booking_id=booking['id']) }}"
+              onsubmit="return confirm('Are you sure you want to cancel your queue ticket?');">
+            <button type="submit" class="cancel-ticket-button">
+                Cancel My Ticket
+            </button>
+        </form>
+        {% endif %}
+
+        <a href="{{ url_for('booking') }}" class="back-link">
+            Back to booking
+        </a>
+
+        <p class="dashboard-footnote">
+            This page refreshes automatically every 5 seconds.
+        </p>
+    </div>
+</section>
+
+<script>
+const statusUrl =
+    "{{ url_for('patient_status_api', booking_id=booking['id']) }}";
+
+async function updatePatientStatus() {
+    try {
+        const response = await fetch(statusUrl, {cache: "no-store"});
+        if (!response.ok) throw new Error("Status unavailable");
+
+        const data = await response.json();
+
+        document.getElementById("peopleAhead").textContent =
+            data.people_ahead;
+
+        const statusElement = document.getElementById("bookingStatus");
+        const messageElement = document.getElementById("queueMessage");
+        const currentElement = document.getElementById("currentNumber");
+
+        const messages = {
+            waiting: "Your ticket is active. Please wait for your turn.",
+            in_consultation: "It is your turn! Please go to the clinic.",
+            completed: "Your consultation has been completed.",
+            cancelled: "Your ticket has been cancelled.",
+            skipped: "Your number was skipped. Please contact the clinic."
+        };
+
+        const labels = {
+            waiting: "Waiting",
+            in_consultation: "Your turn",
+            completed: "Completed",
+            cancelled: "Cancelled",
+            skipped: "Skipped"
+        };
+
+        statusElement.textContent = labels[data.status] || data.status;
+        messageElement.textContent =
+            messages[data.status] || "Queue status updated.";
+
+        if (data.current_number) {
+            currentElement.textContent =
+                "Currently serving: #" + data.current_number;
+        } else {
+            currentElement.textContent = "";
+        }
+
+        if (!data.is_open && data.status === "waiting") {
+            messageElement.textContent +=
+                " The clinic queue is currently closed.";
+        }
+
+        const cancelForm = document.querySelector(".tracking-card form");
+        if (cancelForm && data.status !== "waiting") {
+            cancelForm.style.display = "none";
+        }
+
+    } catch (error) {
+        messageElement.textContent =
+            "Connection problem. We will try again automatically.";
+    }
+}
+
+updatePatientStatus();
+setInterval(updatePatientStatus, 5000);
+</script>
+{% endblock %}

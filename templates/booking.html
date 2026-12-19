@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Book Your Queue | MediQueue{% endblock %}
+
+{% block content %}
+
+<header class="simple-header">
+
+    <a href="/" class="logo">
+        <span class="logo-icon">+</span>
+        Medi<span>Queue</span>
+    </a>
+
+    <div class="header-user">
+        <span>{{ user.full_name }}</span>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+    </div>
+
+</header>
+
+
+<main class="booking-page">
+
+    <div class="booking-heading">
+
+        <span class="eyebrow">PATIENT PORTAL</span>
+
+        <h1>Your clinic visit, <span>simplified.</span></h1>
+
+        <p>
+            Reserve your place in the queue and follow your position online.
+        </p>
+
+    </div>
+
+
+    <div class="booking-panel">
+
+        <div class="panel-top">
+            <div>
+                <span class="eyebrow">ONLINE QUEUE SYSTEM</span>
+                <h2>Book your queue</h2>
+            </div>
+
+            <div class="panel-icon">✚</div>
+        </div>
+
+
+        <div class="patient-summary">
+
+            <span class="summary-label">PATIENT NAME</span>
+
+            <strong>{{ user.full_name }}</strong>
+
+            <span class="summary-email">{{ user.email }}</span>
+
+        </div>
+
+
+        <div class="booking-date">
+            <span>BOOKING DATE</span>
+            <strong>{{ existing.queue_date if existing else "Today" }}</strong>
+        </div>
+
+
+        {% if existing and existing.status != 'cancelled' %}
+
+            <div class="existing-booking">
+
+                <span class="eyebrow">YOUR CURRENT BOOKING</span>
+
+                <div class="queue-number">
+                    #{{ existing.queue_number }}
+                </div>
+
+                <p>Your queue reservation already exists for today.</p>
+
+                <a
+                    href="{{ url_for('tracking', booking_id=existing.id) }}"
+                    class="form-submit tracking-link"
+                >
+                    Track your queue →
+                </a>
+
+                {% if existing.status == 'waiting' %}
+                    <form
+                        method="POST"
+                        action="{{ url_for('cancel_booking_route', booking_id=existing.id) }}"
+                        onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                    >
+                        <button type="submit" class="cancel-button">
+                            Cancel booking
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="booking-notice">
+                <span>ⓘ</span>
+                One active booking per patient per day.
+            </div>
+
+            <form method="POST" action="{{ url_for('booking') }}">
+
+                <button type="submit" class="form-submit">
+                    Confirm My Queue Booking →
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+
+    <a href="/" class="back-link booking-back">
+        ← Return to homepage
+    </a>
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | MediQueue{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <div class="auth-brand">
+        <a href="/" class="logo">
+            <span class="logo-icon">+</span>
+            Medi<span>Queue</span>
+        </a>
+
+        <div class="auth-intro">
+            <span class="eyebrow">WELCOME TO MEDIQUEUE</span>
+            <h1>Healthcare starts with a smarter experience.</h1>
+            <p>Create your account and manage your clinic visits easily.</p>
+        </div>
+
+        <div class="auth-bottom">
+            Smart Healthcare. Better Experiences.
+        </div>
+    </div>
+
+
+    <div class="auth-form-area">
+
+        <div class="auth-form">
+
+            <a href="/" class="back-link">← Back to home</a>
+
+            <span class="eyebrow">PATIENT ACCOUNT</span>
+
+            <h2>Create your account</h2>
+
+            <p class="form-description">
+                Enter your details to get started.
+            </p>
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <label>Full name</label>
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label>Email address</label>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="example@email.com"
+                    autocomplete="email"
+                    required
+                >
+
+                <label>Phone number</label>
+                <input
+                    type="tel"
+                    name="phone"
+                    placeholder="+213 ..."
+                    autocomplete="tel"
+                    required
+                >
+
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <label>Confirm password</label>
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Repeat your password"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit" class="form-submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

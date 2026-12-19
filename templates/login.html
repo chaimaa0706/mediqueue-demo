@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | MediQueue{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <div class="auth-brand">
+
+        <a href="/" class="logo">
+            <span class="logo-icon">+</span>
+            Medi<span>Queue</span>
+        </a>
+
+        <div class="auth-intro">
+            <span class="eyebrow">YOUR HEALTH MATTERS</span>
+            <h1>Welcome back to a better healthcare experience.</h1>
+            <p>Access your account and follow your queue.</p>
+        </div>
+
+        <div class="auth-bottom">
+            Smart Healthcare. Better Experiences.
+        </div>
+
+    </div>
+
+
+    <div class="auth-form-area">
+
+        <div class="auth-form">
+
+            <a href="/" class="back-link">← Back to home</a>
+
+            <span class="eyebrow">PATIENT LOGIN</span>
+
+            <h2>Welcome back</h2>
+
+            <p class="form-description">
+                Sign in to continue to your account.
+            </p>
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label>Email address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="example@email.com"
+                    autocomplete="email"
+                    required
+                >
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" class="form-submit">
+                    Sign In →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create account</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

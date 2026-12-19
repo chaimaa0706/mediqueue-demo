@@ -1,0 +1,355 @@
+
+{% extends "base.html" %}
+
+{% block title %}MediQueue | Smart Healthcare{% endblock %}
+
+{% block content %}
+
+<div class="mq-home">
+
+    <!-- NAVBAR -->
+    <header class="mq-navbar">
+        <a href="/" class="mq-logo">
+            <span class="mq-logo-icon">♥</span>
+            <span>Medi<span>Queue</span></span>
+        </a>
+
+        <nav class="mq-nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#how">How it works</a>
+        </nav>
+
+        <div class="mq-nav-actions">
+            <select id="languageSelect" aria-label="Language">
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">AR</option>
+            </select>
+
+            <a href="{{ url_for('login') }}" class="mq-login">
+                Patient Login
+            </a>
+
+            <a href="{{ url_for('register') }}" class="mq-register">
+                Create Account ↗
+            </a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="mq-hero" id="home">
+
+            <div class="mq-hero-content">
+
+                <div class="mq-eyebrow">
+                    <span></span>
+                    SMART HEALTHCARE EXPERIENCE
+                </div>
+
+                <h1>
+                    Your Health.<br>
+                    Your Time.<br>
+                    <span>Our Priority.</span>
+                </h1>
+
+                <p class="mq-description">
+                    Skip unnecessary waiting. Book your queue online,
+                    track your position, and visit your doctor at the
+                    right time.
+                </p>
+
+                <div class="mq-hero-buttons">
+                    <a href="{{ url_for('login', next=url_for('booking')) }}"
+                       class="mq-primary-button">
+                        <span>▦</span>
+                        Book Your Queue ↗
+                    </a>
+
+                    <a href="#how" class="mq-secondary-button">
+                        <span>▶</span>
+                        Discover how it works
+                    </a>
+                </div>
+
+                <div class="mq-trust">
+                    <span>✓</span>
+                    Simple booking. Smarter waiting.
+                </div>
+
+            </div>
+
+            <!-- DOCTOR VISUAL -->
+            <div class="mq-hero-visual">
+
+                <div class="mq-visual-circle"></div>
+
+                <div class="mq-medical-plus mq-plus-one">+</div>
+                <div class="mq-medical-plus mq-plus-two">+</div>
+                <div class="mq-medical-plus mq-plus-three">+</div>
+
+                <img
+                    src="{{ url_for('static', filename='images/mediqueue_doctor.png') }}"
+                    alt="MediQueue doctor"
+                    class="mq-doctor-image"
+                >
+
+                <div class="mq-floating-card mq-clinic-card">
+                    <div class="mq-card-icon">✚</div>
+                    <div>
+                        <span>CLINIC STATUS</span>
+                        <strong class="mq-open-status">
+                            <i></i> OPEN
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="mq-floating-card mq-doctor-card">
+                    <div class="mq-user-icon">●</div>
+                    <div>
+                        <span>YOUR DOCTOR</span>
+                        <strong>{{ clinic.doctor_name }}</strong>
+                        <small>{{ clinic.specialty }}</small>
+                    </div>
+                </div>
+
+                <div class="mq-floating-card mq-booking-card">
+                    <div class="mq-card-icon">▦</div>
+                    <div>
+                        <strong>Online Queue Booking</strong>
+                        <p>Book your position from anywhere.</p>
+                    </div>
+                    <span class="mq-card-arrow">›</span>
+                </div>
+
+                <div class="mq-floating-note">
+                    <span>♥</span>
+                    Less waiting, more care.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- STATS -->
+        <section class="mq-stats" id="about">
+
+            <div class="mq-stat">
+                <span class="mq-stat-icon">◷</span>
+                <div>
+                    <strong>24/7</strong>
+                    <p>Online booking access</p>
+                </div>
+            </div>
+
+            <div class="mq-stat">
+                <span class="mq-stat-icon">♧</span>
+                <div>
+                    <strong>01</strong>
+                    <p>Simple queue system</p>
+                </div>
+            </div>
+
+            <div class="mq-stat">
+                <span class="mq-stat-icon">◎</span>
+                <div>
+                    <strong>03</strong>
+                    <p>Supported languages</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SERVICES -->
+        <section class="mq-services" id="services">
+
+            <div class="mq-section-heading">
+                <span class="mq-section-label">OUR SERVICES</span>
+                <h2>Healthcare made <span>simpler.</span></h2>
+                <p>Everything you need to manage your clinic visit.</p>
+            </div>
+
+            <div class="mq-service-grid">
+
+                <!-- SERVICE 1: BOOKING -->
+                <article class="mq-service-card">
+
+                    <div class="mq-service-image">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-booking-3d.png') }}"
+                            alt="Online queue booking illustration"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Online Queue Booking</h3>
+
+                    <p>
+                        Reserve your place in the queue without
+                        visiting the clinic first.
+                    </p>
+
+                </article>
+
+                <!-- SERVICE 2: TRACKING -->
+                <article class="mq-service-card">
+
+                    <div class="mq-service-image">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-queue-tracking-3d.png') }}"
+                            alt="Live queue tracking illustration"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Live Queue Tracking</h3>
+
+                    <p>
+                        Follow your position and see how many
+                        patients are ahead of you.
+                    </p>
+
+                </article>
+
+                <!-- SERVICE 3: NOTIFICATIONS -->
+                <article class="mq-service-card">
+
+                    <div class="mq-service-image">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-notifications-3d.png') }}"
+                            alt="Smart notifications illustration"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Smart Notifications</h3>
+
+                    <p>
+                        Stay informed when your turn gets closer.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+       
+
+<!-- HOW IT WORKS -->
+<section class="mq-how" id="how">
+
+    <div class="mq-section-heading">
+        <span class="mq-section-label">HOW IT WORKS</span>
+        <h2>Three steps. <span>Less waiting.</span></h2>
+        <p>Get your queue in just a few simple steps.</p>
+    </div>
+
+    <div class="mq-steps-grid">
+
+        <!-- STEP 1: BOOK -->
+        <div class="mq-step">
+            <span class="mq-step-number">01</span>
+
+            <div class="mq-step-visual">
+                <img
+                    src="{{ url_for('static', filename='images/mediqueue-how-book.png') }}"
+                    alt="Patient booking an appointment"
+                    loading="lazy"
+                >
+            </div>
+
+            <h3>Book</h3>
+            <p>
+                Enter your details and reserve
+                your queue number online.
+            </p>
+        </div>
+
+        <!-- STEP 2: TRACK -->
+        <div class="mq-step">
+            <span class="mq-step-number">02</span>
+
+            <div class="mq-step-visual">
+                <img
+                    src="{{ url_for('static', filename='images/mediqueue-how-track.png') }}"
+                    alt="Digital queue tracking"
+                    loading="lazy"
+                >
+            </div>
+
+            <h3>Track</h3>
+            <p>
+                Follow your queue position
+                and monitor your waiting time.
+            </p>
+        </div>
+
+        <!-- STEP 3: VISIT -->
+        <div class="mq-step">
+            <span class="mq-step-number">03</span>
+
+            <div class="mq-step-visual">
+                <img
+                    src="{{ url_for('static', filename='images/mediqueue-how-visit.png') }}"
+                    alt="Doctor welcoming a patient"
+                    loading="lazy"
+                >
+            </div>
+
+            <h3>Visit</h3>
+            <p>
+                Arrive at the clinic when
+                your turn is approaching.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+        <!-- BOOKING CTA -->
+        <section class="mq-booking-section">
+
+            <div>
+                <span class="mq-section-label">YOUR TIME MATTERS</span>
+                <h2>Ready to book your queue?</h2>
+                <p>Start your online booking experience today.</p>
+            </div>
+
+            <a href="{{ url_for('login', next=url_for('booking')) }}"
+               class="mq-primary-button">
+                Get Started ↗
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mq-footer">
+
+        <a href="/" class="mq-logo">
+            <span class="mq-logo-icon">♥</span>
+            <span>Medi<span>Queue</span></span>
+        </a>
+
+        <p>Smart healthcare. Better experiences.</p>
+
+        <span>© 2026 MediQueue. All rights reserved.</span>
+
+        <a href="{{ url_for('doctor_login') }}"
+           class="mq-doctor-access">
+            Doctor Portal
+        </a>
+
+    </footer>
+
+</div>
+
+{% endblock %}
