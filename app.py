@@ -1,4 +1,4 @@
-
+import os
 from datetime import date
 from functools import wraps
 
@@ -32,8 +32,10 @@ from database import (
 )
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "CHANGE-THIS-SECRET-KEY-BEFORE-DEPLOYMENT"
-
+app.config["SECRET_KEY"] = os.environ.get(
+    "SECRET_KEY",
+    "mediqueue-demo-local-key"
+)
 
 def login_required(function):
     @wraps(function)
@@ -329,6 +331,7 @@ def health():
     }
 
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(host="127.0.0.1", port=5001, debug=True)
