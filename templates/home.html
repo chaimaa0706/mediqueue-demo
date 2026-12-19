@@ -38,6 +38,31 @@
         </div>
     </header>
 
+    <!-- GUEST BOOKING REMINDER -->
+    <section id="guestBookingReminder"
+             style="display:none; max-width:1100px; margin:25px auto; padding:22px; background:#fff; border:1px solid #dcebea; border-radius:16px;">
+
+        <h3 style="color:#173B57; margin:0 0 8px;">
+            Your Active Booking
+        </h3>
+
+        <p style="color:#526773; margin:0 0 15px;">
+            You already have an active guest booking.
+        </p>
+
+        <p style="color:#173B57;">
+            Queue number:
+            <strong id="savedQueueNumber">--</strong>
+        </p>
+
+        <a id="savedTrackingLink"
+           href="#"
+           class="mq-primary-button">
+            Track My Booking ↗
+        </a>
+
+    </section>
+
     <main>
 
         <!-- HERO -->
@@ -63,7 +88,8 @@
                 </p>
 
                 <div class="mq-hero-buttons">
-                    <a href="{{ url_for('login', next=url_for('booking')) }}"
+
+                    <a href="{{ url_for('guest_booking') }}"
                        class="mq-primary-button">
                         <span>▦</span>
                         Book Your Queue ↗
@@ -73,6 +99,7 @@
                         <span>▶</span>
                         Discover how it works
                     </a>
+
                 </div>
 
                 <div class="mq-trust">
@@ -174,7 +201,7 @@
 
             <div class="mq-service-grid">
 
-                <!-- SERVICE 1: BOOKING -->
+                <!-- SERVICE 1 -->
                 <article class="mq-service-card">
 
                     <div class="mq-service-image">
@@ -194,7 +221,7 @@
 
                 </article>
 
-                <!-- SERVICE 2: TRACKING -->
+                <!-- SERVICE 2 -->
                 <article class="mq-service-card">
 
                     <div class="mq-service-image">
@@ -214,7 +241,7 @@
 
                 </article>
 
-                <!-- SERVICE 3: NOTIFICATIONS -->
+                <!-- SERVICE 3 -->
                 <article class="mq-service-card">
 
                     <div class="mq-service-image">
@@ -237,81 +264,80 @@
 
         </section>
 
-       
+        <!-- HOW IT WORKS -->
+        <section class="mq-how" id="how">
 
-<!-- HOW IT WORKS -->
-<section class="mq-how" id="how">
-
-    <div class="mq-section-heading">
-        <span class="mq-section-label">HOW IT WORKS</span>
-        <h2>Three steps. <span>Less waiting.</span></h2>
-        <p>Get your queue in just a few simple steps.</p>
-    </div>
-
-    <div class="mq-steps-grid">
-
-        <!-- STEP 1: BOOK -->
-        <div class="mq-step">
-            <span class="mq-step-number">01</span>
-
-            <div class="mq-step-visual">
-                <img
-                    src="{{ url_for('static', filename='images/mediqueue-how-book.png') }}"
-                    alt="Patient booking an appointment"
-                    loading="lazy"
-                >
+            <div class="mq-section-heading">
+                <span class="mq-section-label">HOW IT WORKS</span>
+                <h2>Three steps. <span>Less waiting.</span></h2>
+                <p>Get your queue in just a few simple steps.</p>
             </div>
 
-            <h3>Book</h3>
-            <p>
-                Enter your details and reserve
-                your queue number online.
-            </p>
-        </div>
+            <div class="mq-steps-grid">
 
-        <!-- STEP 2: TRACK -->
-        <div class="mq-step">
-            <span class="mq-step-number">02</span>
+                <!-- STEP 1 -->
+                <div class="mq-step">
+                    <span class="mq-step-number">01</span>
 
-            <div class="mq-step-visual">
-                <img
-                    src="{{ url_for('static', filename='images/mediqueue-how-track.png') }}"
-                    alt="Digital queue tracking"
-                    loading="lazy"
-                >
+                    <div class="mq-step-visual">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-how-book.png') }}"
+                            alt="Patient booking an appointment"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Book</h3>
+
+                    <p>
+                        Enter your details and reserve
+                        your queue number online.
+                    </p>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="mq-step">
+                    <span class="mq-step-number">02</span>
+
+                    <div class="mq-step-visual">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-how-track.png') }}"
+                            alt="Digital queue tracking"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Track</h3>
+
+                    <p>
+                        Follow your queue position
+                        and monitor your waiting time.
+                    </p>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="mq-step">
+                    <span class="mq-step-number">03</span>
+
+                    <div class="mq-step-visual">
+                        <img
+                            src="{{ url_for('static', filename='images/mediqueue-how-visit.png') }}"
+                            alt="Doctor welcoming a patient"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <h3>Visit</h3>
+
+                    <p>
+                        Arrive at the clinic when
+                        your turn is approaching.
+                    </p>
+                </div>
+
             </div>
 
-            <h3>Track</h3>
-            <p>
-                Follow your queue position
-                and monitor your waiting time.
-            </p>
-        </div>
-
-        <!-- STEP 3: VISIT -->
-        <div class="mq-step">
-            <span class="mq-step-number">03</span>
-
-            <div class="mq-step-visual">
-                <img
-                    src="{{ url_for('static', filename='images/mediqueue-how-visit.png') }}"
-                    alt="Doctor welcoming a patient"
-                    loading="lazy"
-                >
-            </div>
-
-            <h3>Visit</h3>
-            <p>
-                Arrive at the clinic when
-                your turn is approaching.
-            </p>
-        </div>
-
-    </div>
-
-</section>
-
-
+        </section>
 
         <!-- BOOKING CTA -->
         <section class="mq-booking-section">
@@ -322,7 +348,7 @@
                 <p>Start your online booking experience today.</p>
             </div>
 
-            <a href="{{ url_for('login', next=url_for('booking')) }}"
+            <a href="{{ url_for('guest_booking') }}"
                class="mq-primary-button">
                 Get Started ↗
             </a>
@@ -351,5 +377,55 @@
     </footer>
 
 </div>
+
+<!-- GUEST BOOKING CHECK -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const token = localStorage.getItem("mediqueue_guest_token");
+
+    if (!token) {
+        return;
+    }
+
+    const reminder = document.getElementById("guestBookingReminder");
+
+    fetch("/api/guest-status/" + encodeURIComponent(token), {
+        cache: "no-store"
+    })
+
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Booking unavailable");
+        }
+
+        return response.json();
+    })
+
+    .then(data => {
+
+        if (!data.status ||
+            !["waiting", "in_consultation"].includes(data.status)) {
+
+            localStorage.removeItem("mediqueue_guest_token");
+            return;
+        }
+
+        document.getElementById("savedQueueNumber").textContent =
+            "#" + (data.queue_number || "");
+
+        document.getElementById("savedTrackingLink").href =
+            "/guest/tracking/" + encodeURIComponent(token);
+
+        reminder.style.display = "block";
+
+    })
+
+    .catch(error => {
+        console.error("Guest booking check:", error);
+    });
+
+});
+</script>
 
 {% endblock %}

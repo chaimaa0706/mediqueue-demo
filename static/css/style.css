@@ -5894,3 +5894,226 @@ html[dir="rtl"] .mq-home .mq-step-number {
         font-size: 21px;
     }
 }
+
+/* =====================================
+   MEDIQUEUE - PREMIUM BOOKING PAGE
+===================================== */
+
+.booking-page {
+    max-width: 1100px;
+    padding: 55px 0;
+}
+
+.booking-heading {
+    margin-bottom: 42px;
+}
+
+.booking-heading h1 {
+    font-size: clamp(34px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.booking-heading p {
+    margin-top: 10px;
+    color: #718594;
+    font-size: 14px;
+}
+
+.booking-panel {
+    max-width: 590px;
+    padding: 38px;
+    border: 1px solid #DCEAE9;
+    border-radius: 24px;
+    background: #FFFFFF;
+    box-shadow: 0 18px 50px rgba(23, 59, 87, 0.09);
+}
+
+.panel-top {
+    padding-bottom: 24px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #EAF0F0;
+}
+
+.panel-top h2 {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.panel-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #16B8A6, #2189A5);
+    box-shadow: 0 8px 20px rgba(22, 184, 166, 0.18);
+}
+
+/* Form fields */
+
+.booking-panel form {
+    width: 100%;
+}
+
+.booking-panel .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 21px;
+}
+
+.booking-panel .form-group label {
+    color: #173B57;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.booking-panel .form-group input {
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 16px;
+    border: 1px solid #DCE8E8;
+    border-radius: 13px;
+    outline: none;
+    background: #F8FBFB;
+    color: #173B57;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+
+.booking-panel .form-group input::placeholder {
+    color: #9AAAB2;
+}
+
+.booking-panel .form-group input:hover {
+    border-color: #A9DAD3;
+    background: #FFFFFF;
+}
+
+.booking-panel .form-group input:focus {
+    border-color: #16B8A6;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(22, 184, 166, 0.10);
+}
+
+.booking-date {
+    min-height: 58px;
+    margin: 25px 0;
+    padding: 15px 17px;
+    border: 1px solid #DCEAE9;
+    border-radius: 13px;
+    background: #F5FAFA;
+}
+
+.booking-date span {
+    color: #718594;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.booking-date strong {
+    color: #173B57;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.booking-panel .form-submit {
+    width: 100%;
+    min-height: 55px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(120deg, #16B8A6, #2189A5);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 9px 22px rgba(22, 184, 166, 0.19);
+    transition: all 0.25s ease;
+}
+
+.booking-panel .form-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 28px rgba(22, 184, 166, 0.27);
+}
+
+.booking-notice {
+    padding: 14px 16px;
+    margin-bottom: 23px;
+    border: 1px solid #CBE9E5;
+    border-radius: 12px;
+    background: #EFF9F7;
+    color: #218579;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.guest-login-note {
+    margin-top: 25px;
+    color: #718594;
+    font-size: 12px;
+    text-align: center;
+}
+
+.guest-login-note a {
+    color: #16A995;
+    font-weight: 800;
+}
+
+.patient-summary {
+    margin-top: 10px;
+    padding: 22px;
+    border-radius: 15px;
+    background: #F3F9F8;
+}
+
+.existing-booking {
+    padding-top: 25px;
+}
+
+.booking-back {
+    color: #718594;
+    font-weight: 700;
+}
+
+.booking-back:hover {
+    color: #16A995;
+}
+
+/* Arabic layout */
+
+html[dir="rtl"] .booking-panel .form-group input {
+    text-align: right;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .booking-page {
+        width: 92%;
+        margin: 20px auto;
+        padding: 30px 0;
+    }
+
+    .booking-heading {
+        margin-bottom: 28px;
+    }
+
+    .booking-heading h1 {
+        font-size: 32px;
+    }
+
+    .booking-panel {
+        padding: 23px 19px;
+        border-radius: 19px;
+    }
+
+    .panel-top h2 {
+        font-size: 22px;
+    }
+
+    .booking-panel .form-group input {
+        min-height: 52px;
+    }
+}

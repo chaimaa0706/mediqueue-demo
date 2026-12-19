@@ -1,5 +1,7 @@
 
 import sqlite3
+import secrets
+import hashlib
 from pathlib import Path
 from werkzeug.security import generate_password_hash
 
@@ -17,6 +19,7 @@ def get_connection():
 
 def init_db():
     connection = get_connection()
+    connection.execute("PRAGMA foreign_keys = OFF")
 
     try:
         connection.execute("""
@@ -60,52 +63,88 @@ def init_db():
             WHERE type = 'table' AND name = 'queue_entries'
         """).fetchone()
 
-        if old_table and old_table["sql"] and \
-                "UNIQUE(user_id, queue_date)" in old_table["sql"]:
+        if old_table:
+            columns_info = connection.execute(
+                "PRAGMA table_info(queue_entries)"
+            ).fetchall()
 
-            connection.execute("""
-                CREATE TABLE queue_entries_new (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_id INTEGER NOT NULL,
-                    queue_date TEXT NOT NULL,
-                    queue_number INTEGER NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'waiting',
-                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    started_at TEXT,
-                    completed_at TEXT,
-                    FOREIGN KEY(user_id) REFERENCES users(id),
-                    UNIQUE(queue_date, queue_number)
+            existing_columns = {
+                row["name"] for row in columns_info
+            }
+
+            user_id_info = next(
+                (row for row in columns_info if row["name"] == "user_id"),
+                None
+            )
+
+            needs_migration = (
+                user_id_info is not None
+                and user_id_info["notnull"] == 1
+            ) or not {
+                "guest_name", "guest_phone", "guest_token"
+            }.issubset(existing_columns)
+
+            if needs_migration:
+                connection.execute("""
+                    CREATE TABLE queue_entries_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER,
+                        queue_date TEXT NOT NULL,
+                        queue_number INTEGER NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'waiting',
+                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                        started_at TEXT,
+                        completed_at TEXT,
+                        guest_name TEXT,
+                        guest_phone TEXT,
+                        guest_token TEXT UNIQUE,
+                        FOREIGN KEY(user_id) REFERENCES users(id),
+                        UNIQUE(queue_date, queue_number)
+                    )
+                """)
+
+                started_value = (
+                    "started_at" if "started_at" in existing_columns
+                    else "NULL"
                 )
-            """)
-
-            connection.execute("""
-                INSERT INTO queue_entries_new (
-                    id, user_id, queue_date, queue_number,
-                    status, created_at
+                completed_value = (
+                    "completed_at" if "completed_at" in existing_columns
+                    else "NULL"
                 )
-                SELECT id, user_id, queue_date, queue_number,
-                       status, created_at
-                FROM queue_entries
-            """)
 
-            connection.execute("DROP TABLE queue_entries")
+                connection.execute(f"""
+                    INSERT INTO queue_entries_new (
+                        id, user_id, queue_date, queue_number,
+                        status, created_at, started_at, completed_at
+                    )
+                    SELECT
+                        id, user_id, queue_date, queue_number,
+                        status, created_at,
+                        {started_value}, {completed_value}
+                    FROM queue_entries
+                """)
 
-            connection.execute("""
-                ALTER TABLE queue_entries_new
-                RENAME TO queue_entries
-            """)
+                connection.execute("DROP TABLE queue_entries")
+
+                connection.execute("""
+                    ALTER TABLE queue_entries_new
+                    RENAME TO queue_entries
+                """)
 
         else:
             connection.execute("""
-                CREATE TABLE IF NOT EXISTS queue_entries (
+                CREATE TABLE queue_entries (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_id INTEGER NOT NULL,
+                    user_id INTEGER,
                     queue_date TEXT NOT NULL,
                     queue_number INTEGER NOT NULL,
                     status TEXT NOT NULL DEFAULT 'waiting',
                     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                     started_at TEXT,
                     completed_at TEXT,
+                    guest_name TEXT,
+                    guest_phone TEXT,
+                    guest_token TEXT UNIQUE,
                     FOREIGN KEY(user_id) REFERENCES users(id),
                     UNIQUE(queue_date, queue_number)
                 )
@@ -129,6 +168,11 @@ def init_db():
                 ALTER TABLE queue_entries
                 ADD COLUMN completed_at TEXT
             """)
+
+        connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_guest_token
+            ON queue_entries(guest_token)
+        """)
 
         connection.execute("""
             CREATE INDEX IF NOT EXISTS idx_queue_date_status
@@ -281,6 +325,150 @@ def create_queue_booking(user_id, queue_date):
         connection.close()
 
 
+def create_guest_booking(full_name, phone, queue_date):
+    connection = get_connection()
+
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+
+        control = connection.execute("""
+            SELECT is_open FROM queue_control WHERE id = 1
+        """).fetchone()
+
+        if not control or not control["is_open"]:
+            connection.rollback()
+            return None, None, "queue_closed"
+
+        existing = connection.execute("""
+            SELECT id FROM queue_entries
+            WHERE guest_phone = ?
+              AND queue_date = ?
+              AND status IN ('waiting', 'in_consultation')
+        """, (phone, queue_date)).fetchone()
+
+        if existing:
+            connection.rollback()
+            return None, None, "already_booked"
+
+        last = connection.execute("""
+            SELECT MAX(queue_number) AS last_number
+            FROM queue_entries
+            WHERE queue_date = ?
+        """, (queue_date,)).fetchone()
+
+        next_number = (last["last_number"] or 0) + 1
+
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+        cursor = connection.execute("""
+            INSERT INTO queue_entries (
+                user_id, queue_date, queue_number, status,
+                guest_name, guest_phone, guest_token
+            )
+            VALUES (NULL, ?, ?, 'waiting', ?, ?, ?)
+        """, (
+            queue_date, next_number, full_name, phone, token_hash
+        ))
+
+        booking_id = cursor.lastrowid
+        connection.commit()
+
+        return booking_id, token, "success"
+
+    except sqlite3.IntegrityError:
+        connection.rollback()
+        return None, None, "error"
+
+    finally:
+        connection.close()
+
+
+def get_guest_booking(token):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    connection = get_connection()
+
+    try:
+        return connection.execute("""
+            SELECT
+                id, queue_date, queue_number, status,
+                created_at, guest_name AS full_name,
+                guest_phone AS phone
+            FROM queue_entries
+            WHERE guest_token = ? AND user_id IS NULL
+        """, (token_hash,)).fetchone()
+    finally:
+        connection.close()
+
+
+def get_guest_queue_status(token):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    connection = get_connection()
+
+    try:
+        booking = connection.execute("""
+            SELECT queue_date, queue_number, status
+            FROM queue_entries
+            WHERE guest_token = ? AND user_id IS NULL
+        """, (token_hash,)).fetchone()
+
+        if not booking:
+            return None
+
+        ahead = connection.execute("""
+            SELECT COUNT(*) AS total
+            FROM queue_entries
+            WHERE queue_date = ?
+              AND queue_number < ?
+              AND status IN ('waiting', 'in_consultation')
+        """, (
+            booking["queue_date"], booking["queue_number"]
+        )).fetchone()["total"]
+
+        current = connection.execute("""
+            SELECT queue_number
+            FROM queue_entries
+            WHERE queue_date = ?
+              AND status = 'in_consultation'
+            LIMIT 1
+        """, (booking["queue_date"],)).fetchone()
+
+        control = connection.execute("""
+            SELECT is_open FROM queue_control WHERE id = 1
+        """).fetchone()
+
+        return {
+            "queue_number": booking["queue_number"],
+            "status": booking["status"],
+            "people_ahead": ahead,
+            "current_number": current["queue_number"] if current else None,
+            "is_open": bool(control["is_open"]) if control else True
+        }
+
+    finally:
+        connection.close()
+
+
+def cancel_guest_booking(token):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute("""
+            UPDATE queue_entries
+            SET status = 'cancelled'
+            WHERE guest_token = ?
+              AND user_id IS NULL
+              AND status = 'waiting'
+        """, (token_hash,))
+
+        connection.commit()
+        return cursor.rowcount > 0
+
+    finally:
+        connection.close()
+
+
 def get_booking(booking_id, user_id):
     connection = get_connection()
     try:
@@ -359,9 +547,11 @@ def get_queue_state(queue_date):
         """).fetchone()
 
         current = connection.execute("""
-            SELECT q.queue_number, u.full_name
+            SELECT
+                q.queue_number,
+                COALESCE(u.full_name, q.guest_name) AS full_name
             FROM queue_entries q
-            JOIN users u ON u.id = q.user_id
+            LEFT JOIN users u ON u.id = q.user_id
             WHERE q.queue_date = ?
               AND q.status = 'in_consultation'
             ORDER BY q.queue_number
@@ -369,32 +559,26 @@ def get_queue_state(queue_date):
         """, (queue_date,)).fetchone()
 
         waiting = connection.execute("""
-            SELECT q.id, q.queue_number, q.status, q.created_at,
-                   u.full_name, u.phone
+            SELECT
+                q.id,
+                q.queue_number,
+                q.status,
+                q.created_at,
+                COALESCE(u.full_name, q.guest_name) AS full_name,
+                COALESCE(u.phone, q.guest_phone) AS phone
             FROM queue_entries q
-            JOIN users u ON u.id = q.user_id
-            WHERE q.queue_date = ? AND q.status = 'waiting'
+            LEFT JOIN users u ON u.id = q.user_id
+            WHERE q.queue_date = ?
+              AND q.status = 'waiting'
             ORDER BY q.queue_number
         """, (queue_date,)).fetchall()
 
         statistics = connection.execute("""
             SELECT
                 COUNT(*) AS total_today,
-
-                SUM(CASE
-                    WHEN status = 'completed' THEN 1
-                    ELSE 0
-                END) AS completed,
-
-                SUM(CASE
-                    WHEN status = 'skipped' THEN 1
-                    ELSE 0
-                END) AS skipped,
-
-                SUM(CASE
-                    WHEN status = 'in_consultation' THEN 1
-                    ELSE 0
-                END) AS in_consultation,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,
+                SUM(CASE WHEN status = 'skipped' THEN 1 ELSE 0 END) AS skipped,
+                SUM(CASE WHEN status = 'in_consultation' THEN 1 ELSE 0 END) AS in_consultation,
 
                 ROUND(AVG(
                     CASE
@@ -571,10 +755,11 @@ def get_patient_queue_status(booking_id, user_id):
             "current_number": current["queue_number"] if current else None,
             "is_open": bool(control["is_open"]) if control else True
         }
-    
 
     finally:
         connection.close()
+
+
 def get_queue_history(queue_date):
     connection = get_connection()
 
@@ -588,11 +773,11 @@ def get_queue_history(queue_date):
                 q.created_at,
                 q.started_at,
                 q.completed_at,
-                u.full_name,
+                COALESCE(u.full_name, q.guest_name) AS full_name,
                 u.email,
-                u.phone
+                COALESCE(u.phone, q.guest_phone) AS phone
             FROM queue_entries q
-            JOIN users u ON u.id = q.user_id
+            LEFT JOIN users u ON u.id = q.user_id
             WHERE q.queue_date = ?
             ORDER BY q.queue_number ASC
         """, (queue_date,)).fetchall()

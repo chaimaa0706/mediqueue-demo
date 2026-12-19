@@ -1,5 +1,6 @@
 import os
 from datetime import date
+import re
 from functools import wraps
 
 from flask import (
@@ -29,6 +30,10 @@ from database import (
     finish_consultation,
     skip_patient,
     set_queue_open,
+    create_guest_booking,
+    get_guest_booking,
+    get_guest_queue_status,
+    cancel_guest_booking,
     get_patient_queue_status
 
 )
@@ -215,6 +220,92 @@ def cancel_booking_route(booking_id):
         flash("This booking cannot be cancelled.", "error")
 
     return redirect(url_for("booking"))
+
+@app.route("/booking/guest", methods=["GET", "POST"])
+def guest_booking():
+    today = date.today().isoformat()
+    queue_state = get_queue_state(today)
+
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        phone = re.sub(r"\s+", "", phone)
+
+        if not full_name or not phone:
+            flash("Please enter your name and phone number.", "error")
+            return redirect(url_for("guest_booking"))
+
+        if not re.fullmatch(r"[0-9+()-]{8,20}", phone):
+            flash("Please enter a valid phone number.", "error")
+            return redirect(url_for("guest_booking"))
+
+        booking_id, token, result = create_guest_booking(
+            full_name, phone, today
+        )
+
+        if result == "queue_closed":
+            flash("The clinic queue is currently closed.", "error")
+            return redirect(url_for("guest_booking"))
+
+        if result == "already_booked":
+            flash("This phone number already has an active booking today.", "error")
+            return redirect(url_for("guest_booking"))
+
+        if result != "success":
+            flash("Unable to create your booking. Please try again.", "error")
+            return redirect(url_for("guest_booking"))
+
+        flash("Your queue number has been reserved!", "success")
+        return redirect(url_for("guest_tracking", token=token))
+
+    return render_template(
+        "booking.html",
+        user=None,
+        existing=None,
+        queue_open=queue_state["is_open"],
+        guest_mode=True
+    )
+
+
+@app.route("/guest/tracking/<token>")
+def guest_tracking(token):
+    booking_data = get_guest_booking(token)
+
+    if not booking_data:
+        flash("Booking not found or the link is invalid.", "error")
+        return redirect(url_for("home"))
+
+    people_ahead = get_people_ahead(booking_data)
+
+    return render_template(
+        "tracking.html",
+        booking=booking_data,
+        people_ahead=people_ahead,
+        guest=True,
+        guest_token=token
+    )
+
+
+@app.route("/api/guest-status/<token>")
+def guest_status_api(token):
+    result = get_guest_queue_status(token)
+
+    if not result:
+        return jsonify({"error": "Booking not found"}), 404
+
+    return jsonify(result)
+
+
+@app.route("/guest/cancel/<token>", methods=["POST"])
+def cancel_guest_booking_route(token):
+    success = cancel_guest_booking(token)
+
+    if success:
+        flash("Your booking has been cancelled.", "success")
+    else:
+        flash("This booking cannot be cancelled.", "error")
+
+    return redirect(url_for("guest_tracking", token=token))
 
 
 # ---------------- DOCTOR PAGES ----------------

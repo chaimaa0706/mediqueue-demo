@@ -4,11 +4,14 @@
 {% block title %}Track Your Queue | MediQueue{% endblock %}
 
 {% block content %}
+
 <section class="tracking-page">
     <div class="tracking-card">
 
         <p class="eyebrow">MEDIQUEUE / LIVE TRACKING</p>
+
         <h1>Your Queue Ticket</h1>
+
         <p class="muted-text">
             Keep this page open to follow your position.
         </p>
@@ -19,6 +22,7 @@
         </div>
 
         <div class="tracking-info">
+
             <div class="tracking-info-item">
                 <span>Patient</span>
                 <strong>{{ booking["full_name"] }}</strong>
@@ -28,6 +32,7 @@
                 <span>Booking date</span>
                 <strong>{{ booking["queue_date"] }}</strong>
             </div>
+
         </div>
 
         <div class="people-ahead-card">
@@ -41,92 +46,209 @@
         </div>
 
         <p id="currentNumber" class="current-number"></p>
+
         <p id="queueMessage" class="tracking-message">
             Updating your queue information...
         </p>
 
-        {% if booking["status"] == "waiting" %}
-        <form method="POST"
-              action="{{ url_for('cancel_booking_route', booking_id=booking['id']) }}"
-              onsubmit="return confirm('Are you sure you want to cancel your queue ticket?');">
-            <button type="submit" class="cancel-ticket-button">
-                Cancel My Ticket
-            </button>
-        </form>
+        {% if guest %}
+
+            {% if booking["status"] == "waiting" %}
+                <form method="POST"
+                      action="{{ url_for('cancel_guest_booking_route', token=guest_token) }}"
+                      onsubmit="return confirm('Are you sure you want to cancel your queue ticket?');">
+
+                    <button type="submit" class="cancel-ticket-button">
+                        Cancel My Ticket
+                    </button>
+
+                </form>
+            {% endif %}
+
+            <a href="{{ url_for('home') }}" class="back-link">
+                Back to homepage
+            </a>
+
+            <p class="dashboard-footnote">
+                Save this page link to track or cancel your booking.
+            </p>
+
+        {% else %}
+
+            {% if booking["status"] == "waiting" %}
+                <form method="POST"
+                      action="{{ url_for('cancel_booking_route', booking_id=booking['id']) }}"
+                      onsubmit="return confirm('Are you sure you want to cancel your queue ticket?');">
+
+                    <button type="submit" class="cancel-ticket-button">
+                        Cancel My Ticket
+                    </button>
+
+                </form>
+            {% endif %}
+
+            <a href="{{ url_for('booking') }}" class="back-link">
+                Back to booking
+            </a>
+
+            <p class="dashboard-footnote">
+                This page refreshes automatically every 5 seconds.
+            </p>
+
         {% endif %}
 
-        <a href="{{ url_for('booking') }}" class="back-link">
-            Back to booking
-        </a>
-
-        <p class="dashboard-footnote">
-            This page refreshes automatically every 5 seconds.
-        </p>
     </div>
 </section>
 
-<script>
-const statusUrl =
-    "{{ url_for('patient_status_api', booking_id=booking['id']) }}";
+<!-- TRACKING CONFIGURATION -->
+<div id="trackingConfig"
+     data-status-url="{% if guest %}{{ url_for('guest_status_api', token=guest_token) }}{% else %}{{ url_for('patient_status_api', booking_id=booking['id']) }}{% endif %}"
+     data-guest="{% if guest %}true{% else %}false{% endif %}"
+     data-guest-token="{{ guest_token if guest else '' }}">
+</div>
 
+<script>
+
+const trackingConfig = document.getElementById("trackingConfig");
+
+const statusUrl = trackingConfig.dataset.statusUrl;
+
+// Save guest booking token in this browser
+if (trackingConfig.dataset.guest === "true") {
+
+    const guestToken = trackingConfig.dataset.guestToken;
+
+    if (guestToken) {
+        localStorage.setItem("mediqueue_guest_token", guestToken);
+    }
+
+}
+
+
+// UPDATE PATIENT QUEUE STATUS
 async function updatePatientStatus() {
+
     try {
-        const response = await fetch(statusUrl, {cache: "no-store"});
-        if (!response.ok) throw new Error("Status unavailable");
+
+        const response = await fetch(statusUrl, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Status unavailable");
+        }
 
         const data = await response.json();
 
         document.getElementById("peopleAhead").textContent =
             data.people_ahead;
 
-        const statusElement = document.getElementById("bookingStatus");
-        const messageElement = document.getElementById("queueMessage");
-        const currentElement = document.getElementById("currentNumber");
+        const statusElement =
+            document.getElementById("bookingStatus");
+
+        const messageElement =
+            document.getElementById("queueMessage");
+
+        const currentElement =
+            document.getElementById("currentNumber");
+
 
         const messages = {
-            waiting: "Your ticket is active. Please wait for your turn.",
-            in_consultation: "It is your turn! Please go to the clinic.",
-            completed: "Your consultation has been completed.",
-            cancelled: "Your ticket has been cancelled.",
-            skipped: "Your number was skipped. Please contact the clinic."
+
+            waiting:
+                "Your ticket is active. Please wait for your turn.",
+
+            in_consultation:
+                "It is your turn! Please go to the clinic.",
+
+            completed:
+                "Your consultation has been completed.",
+
+            cancelled:
+                "Your ticket has been cancelled.",
+
+            skipped:
+                "Your number was skipped. Please contact the clinic."
+
         };
+
 
         const labels = {
+
             waiting: "Waiting",
+
             in_consultation: "Your turn",
+
             completed: "Completed",
+
             cancelled: "Cancelled",
+
             skipped: "Skipped"
+
         };
 
-        statusElement.textContent = labels[data.status] || data.status;
+
+        statusElement.textContent =
+            labels[data.status] || data.status;
+
+
         messageElement.textContent =
             messages[data.status] || "Queue status updated.";
 
-        if (data.current_number) {
-            currentElement.textContent =
-                "Currently serving: #" + data.current_number;
-        } else {
-            currentElement.textContent = "";
-        }
+
+        currentElement.textContent = data.current_number
+            ? "Currently serving: #" + data.current_number
+            : "";
+
 
         if (!data.is_open && data.status === "waiting") {
+
             messageElement.textContent +=
                 " The clinic queue is currently closed.";
+
         }
 
-        const cancelForm = document.querySelector(".tracking-card form");
+
+        const cancelForm =
+            document.querySelector(".tracking-card form");
+
+
         if (cancelForm && data.status !== "waiting") {
+
             cancelForm.style.display = "none";
+
         }
 
-    } catch (error) {
-        messageElement.textContent =
-            "Connection problem. We will try again automatically.";
+
+        // Remove saved guest booking when it is no longer active
+        if (
+            trackingConfig.dataset.guest === "true" &&
+            !["waiting", "in_consultation"].includes(data.status)
+        ) {
+
+            localStorage.removeItem("mediqueue_guest_token");
+
+        }
+
     }
+
+    catch (error) {
+
+        document.getElementById("queueMessage").textContent =
+            "Connection problem. We will try again automatically.";
+
+    }
+
 }
 
+
+// INITIAL UPDATE
 updatePatientStatus();
+
+
+// AUTOMATIC UPDATE EVERY 5 SECONDS
 setInterval(updatePatientStatus, 5000);
+
 </script>
+
 {% endblock %}
