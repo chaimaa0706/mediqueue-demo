@@ -1,4 +1,4 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}Doctor Dashboard | MediQueue{% endblock %}
@@ -20,11 +20,17 @@
             <a href="#overview" class="active">
                 <span>▦</span> Dashboard
             </a>
+
             <a href="#current">
                 <span>♙</span> Current Patient
             </a>
+
             <a href="#queue">
                 <span>☷</span> Waiting Queue
+            </a>
+
+            <a href="#history">
+                <span>◷</span> Patient History
             </a>
         </nav>
 
@@ -62,6 +68,7 @@
                     <span>▦</span>
                     {{ today }}
                 </div>
+
                 <div class="mq-live-pill">
                     <i></i> Live System
                 </div>
@@ -176,6 +183,7 @@
                         <strong id="activityTotal">0</strong>
                         <span>Total queue entries</span>
                     </div>
+
                     <div class="mq-chart-legend">
                         <span><i class="legend-waiting"></i> Waiting</span>
                         <span><i class="legend-completed"></i> Completed</span>
@@ -190,6 +198,7 @@
                         </div>
                         <small>Waiting</small>
                     </div>
+
                     <div class="mq-bar-item">
                         <div class="mq-bar-track">
                             <span class="mq-bar waiting-bar" style="height:20%"></span>
@@ -197,6 +206,7 @@
                         </div>
                         <small>Completed</small>
                     </div>
+
                     <div class="mq-bar-item">
                         <div class="mq-bar-track">
                             <span class="mq-bar waiting-bar" style="height:20%"></span>
@@ -235,11 +245,13 @@
                         <span>Waiting</span>
                         <strong id="legendWaiting">0</strong>
                     </div>
+
                     <div>
                         <i class="legend-completed"></i>
                         <span>Completed</span>
                         <strong id="legendCompleted">0</strong>
                     </div>
+
                     <div>
                         <i class="legend-skipped"></i>
                         <span>Skipped</span>
@@ -258,6 +270,7 @@
                     <p class="mq-panel-label">PATIENT MANAGEMENT</p>
                     <h2>Current Consultation</h2>
                 </div>
+
                 <span class="mq-consultation-status">
                     <i></i> LIVE
                 </span>
@@ -266,6 +279,7 @@
             <div class="mq-current-content">
                 <div class="mq-current-person">
                     <div class="mq-current-avatar">♙</div>
+
                     <div>
                         <span>NOW IN CONSULTATION</span>
                         <h3 id="currentPatientName">No patient currently</h3>
@@ -341,6 +355,91 @@
 
         </section>
 
+        <!-- PATIENT HISTORY -->
+        <section class="mq-panel mq-history-panel" id="history">
+
+            <div class="mq-panel-heading">
+                <div>
+                    <p class="mq-panel-label">PATIENT RECORDS</p>
+                    <h2>Patient History</h2>
+                    <p class="mq-table-subtitle">
+                        Browse patient queue records by date.
+                    </p>
+                </div>
+
+                <div class="mq-history-filter">
+                    <label for="historyDate">SELECT DATE</label>
+                    <input
+                        type="date"
+                        id="historyDate"
+                        value="{{ today }}"
+                        max="{{ today }}"
+                    >
+                </div>
+            </div>
+
+            <!-- HISTORY STATISTICS -->
+            <div class="mq-history-summary">
+
+                <div>
+                    <span>Total Patients</span>
+                    <strong id="historyTotal">0</strong>
+                </div>
+
+                <div>
+                    <span>Completed</span>
+                    <strong id="historyCompleted">0</strong>
+                </div>
+
+                <div>
+                    <span>Skipped</span>
+                    <strong id="historySkipped">0</strong>
+                </div>
+
+                <div>
+                    <span>Waiting</span>
+                    <strong id="historyWaiting">0</strong>
+                </div>
+
+            </div>
+
+            <!-- HISTORY TABLE -->
+            <div class="mq-table-wrapper">
+
+                <table class="mq-table">
+
+                    <thead>
+                        <tr>
+                            <th>QUEUE NO.</th>
+                            <th>PATIENT NAME</th>
+                            <th>PHONE NUMBER</th>
+                            <th>EMAIL</th>
+                            <th>STATUS</th>
+                            <th>BOOKING TIME</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTableBody">
+
+                        <tr>
+                            <td colspan="6" class="mq-empty-cell">
+                                Loading patient history...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="mq-table-footer">
+                <span id="historyDateLabel">Patient records</span>
+                <span id="historyRecordCount">0 records found</span>
+            </div>
+
+        </section>
+
         <footer class="mq-dashboard-footer">
             <span>© 2026 MediQueue · Doctor Management System</span>
             <span>Secure Doctor Portal</span>
@@ -349,18 +448,24 @@
     </main>
 </div>
 
+
 <script>
+
+// API ROUTES
 const queueApi = "{{ url_for('doctor_queue_api') }}";
 const callApi = "{{ url_for('doctor_call_next') }}";
 const finishApi = "{{ url_for('doctor_finish') }}";
 const skipBase = "{{ url_for('doctor_skip', patient_id=0) }}";
 const toggleApi = "{{ url_for('doctor_toggle_queue') }}";
+const historyApi = "{{ url_for('doctor_history_api') }}";
 
 let queueIsOpen = true;
 let consultationIsActive = false;
 
 
+// FORMAT MINUTES
 function formatMinutes(value) {
+
     if (value === null || value === undefined || value === "") {
         return "—";
     }
@@ -375,7 +480,9 @@ function formatMinutes(value) {
 }
 
 
+// UPDATE DONUT
 function updateDonut(waiting, completed, skipped) {
+
     const total = waiting + completed + skipped;
     const donut = document.getElementById("queueDonut");
 
@@ -385,14 +492,15 @@ function updateDonut(waiting, completed, skipped) {
     document.getElementById("legendSkipped").textContent = skipped;
 
     if (total === 0) {
+
         donut.style.background =
             "conic-gradient(#25314d 0deg 360deg)";
+
         return;
     }
 
     const waitingDeg = waiting / total * 360;
     const completedDeg = completed / total * 360;
-    const skippedDeg = skipped / total * 360;
 
     donut.style.background = `
         conic-gradient(
@@ -404,7 +512,9 @@ function updateDonut(waiting, completed, skipped) {
 }
 
 
+// UPDATE ACTIVITY
 function updateActivity(waiting, completed, totalToday) {
+
     document.getElementById("activityTotal").textContent = totalToday;
 
     const bars = document.getElementById("activityBars");
@@ -419,6 +529,7 @@ function updateActivity(waiting, completed, totalToday) {
     ];
 
     values.forEach(item => {
+
         const row = document.createElement("div");
         row.className = "mq-bar-item";
 
@@ -444,12 +555,16 @@ function updateActivity(waiting, completed, totalToday) {
 
         row.append(track, label);
         bars.appendChild(row);
+
     });
 }
 
 
+// REFRESH QUEUE
 async function refreshQueue() {
+
     try {
+
         const response = await fetch(queueApi, {
             cache: "no-store"
         });
@@ -469,6 +584,8 @@ async function refreshQueue() {
         const current = Number(data.in_consultation || 0);
         const totalToday = Number(data.total_today || 0);
 
+
+        // STATISTICS
         document.getElementById("totalTodayCount").textContent =
             totalToday;
 
@@ -491,7 +608,7 @@ async function refreshQueue() {
             formatMinutes(data.average_consultation_minutes);
 
 
-        // Queue banner
+        // QUEUE BANNER
         document.getElementById("queueStatusText").textContent =
             queueIsOpen
                 ? "Your queue is currently open"
@@ -505,7 +622,7 @@ async function refreshQueue() {
             queueIsOpen ? "Close Queue" : "Open Queue";
 
 
-        // Current patient
+        // CURRENT PATIENT
         const currentName =
             document.getElementById("currentPatientName");
 
@@ -513,19 +630,23 @@ async function refreshQueue() {
             document.getElementById("currentPatientNumber");
 
         if (data.current) {
+
             currentName.textContent = data.current.full_name;
 
             currentNumber.textContent =
                 "Queue number #" + data.current.queue_number;
+
         } else {
+
             currentName.textContent = "No patient currently";
 
             currentNumber.textContent =
                 "Call the next patient to begin";
+
         }
 
 
-        // Buttons
+        // BUTTONS
         document.getElementById("callNextButton").disabled =
             !queueIsOpen || consultationIsActive || waiting === 0;
 
@@ -533,17 +654,18 @@ async function refreshQueue() {
             !consultationIsActive;
 
 
-        // Analytics
+        // ANALYTICS
         updateDonut(waiting, completed, skipped);
 
         updateActivity(waiting, completed, totalToday);
 
 
-        // Waiting patients table
+        // WAITING PATIENTS TABLE
         const tbody = document.getElementById("waitingPatients");
         tbody.replaceChildren();
 
         if (!data.waiting || data.waiting.length === 0) {
+
             const row = document.createElement("tr");
             const cell = document.createElement("td");
 
@@ -555,7 +677,9 @@ async function refreshQueue() {
             tbody.appendChild(row);
 
         } else {
+
             data.waiting.forEach(patient => {
+
                 const row = document.createElement("tr");
 
                 const number = document.createElement("td");
@@ -594,18 +718,26 @@ async function refreshQueue() {
                 action.appendChild(button);
 
                 row.append(number, name, phone, status, action);
+
                 tbody.appendChild(row);
+
             });
+
         }
 
     } catch (error) {
+
         document.getElementById("queueStatusText").textContent =
             "Connection problem. Retrying...";
+
     }
+
 }
 
 
+// SEND POST REQUEST
 async function sendPost(url, body = {}) {
+
     const response = await fetch(url, {
         method: "POST",
         headers: {
@@ -618,11 +750,14 @@ async function sendPost(url, body = {}) {
 }
 
 
+// CALL NEXT PATIENT
 async function callNext() {
+
     const button = document.getElementById("callNextButton");
     button.disabled = true;
 
     try {
+
         const result = await sendPost(callApi);
 
         if (!result.success) {
@@ -632,17 +767,23 @@ async function callNext() {
         await refreshQueue();
 
     } catch (error) {
+
         alert("Could not contact the server.");
         await refreshQueue();
+
     }
+
 }
 
 
+// FINISH CONSULTATION
 async function finishConsultation() {
+
     const button = document.getElementById("finishButton");
     button.disabled = true;
 
     try {
+
         const result = await sendPost(finishApi);
 
         if (!result.success) {
@@ -652,18 +793,24 @@ async function finishConsultation() {
         await refreshQueue();
 
     } catch (error) {
+
         alert("Could not contact the server.");
         await refreshQueue();
+
     }
+
 }
 
 
+// SKIP PATIENT
 async function skipPatient(patientId) {
+
     if (!confirm("Are you sure you want to skip this patient?")) {
         return;
     }
 
     try {
+
         const result = await sendPost(
             skipBase.replace("/0", "/" + patientId)
         );
@@ -675,37 +822,292 @@ async function skipPatient(patientId) {
         await refreshQueue();
 
     } catch (error) {
+
         alert("Could not contact the server.");
+
     }
+
 }
 
 
+// TOGGLE QUEUE
 async function toggleQueue() {
+
     const button = document.getElementById("toggleQueueButton");
     button.disabled = true;
 
     try {
+
         const result = await sendPost(toggleApi, {
             is_open: !queueIsOpen
         });
 
         if (result.success) {
+
             await refreshQueue();
+
         } else {
+
             alert(result.message || "Could not update queue status.");
+
         }
 
     } catch (error) {
+
         alert("Could not update queue status.");
+
     } finally {
+
         button.disabled = false;
+
     }
+
 }
 
 
+// ======================================
+// PATIENT HISTORY
+// ======================================
+
+
+// FORMAT BOOKING TIME
+function formatBookingTime(value) {
+
+    if (!value) {
+        return "—";
+    }
+
+    const date = new Date(value.replace(" ", "T"));
+
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+
+    return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+
+// STATUS LABEL
+function getStatusLabel(status) {
+
+    const labels = {
+        waiting: "Waiting",
+        in_consultation: "In Consultation",
+        completed: "Completed",
+        skipped: "Skipped",
+        cancelled: "Cancelled"
+    };
+
+    return labels[status] || status || "Unknown";
+
+}
+
+
+// LOAD PATIENT HISTORY
+async function loadPatientHistory() {
+
+    const dateInput = document.getElementById("historyDate");
+    const tbody = document.getElementById("historyTableBody");
+
+    const selectedDate = dateInput.value;
+
+    if (!selectedDate) {
+        return;
+    }
+
+    tbody.replaceChildren();
+
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
+
+    loadingCell.colSpan = 6;
+    loadingCell.className = "mq-empty-cell";
+    loadingCell.textContent = "Loading patient records...";
+
+    loadingRow.appendChild(loadingCell);
+    tbody.appendChild(loadingRow);
+
+    try {
+
+        const response = await fetch(
+            historyApi + "?date=" + encodeURIComponent(selectedDate),
+            {
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load patient history");
+        }
+
+        const data = await response.json();
+
+        const patients = data.patients || [];
+
+        // COUNTERS
+        const total = patients.length;
+
+        const completed = patients.filter(
+            patient => patient.status === "completed"
+        ).length;
+
+        const skipped = patients.filter(
+            patient => patient.status === "skipped"
+        ).length;
+
+        const waiting = patients.filter(
+            patient => patient.status === "waiting"
+        ).length;
+
+
+        // UPDATE HISTORY STATISTICS
+        document.getElementById("historyTotal").textContent = total;
+
+        document.getElementById("historyCompleted").textContent =
+            completed;
+
+        document.getElementById("historySkipped").textContent =
+            skipped;
+
+        document.getElementById("historyWaiting").textContent =
+            waiting;
+
+
+        document.getElementById("historyDateLabel").textContent =
+            "Records for " + selectedDate;
+
+        document.getElementById("historyRecordCount").textContent =
+            total + (total === 1 ? " record found" : " records found");
+
+
+        // EMPTY HISTORY
+        tbody.replaceChildren();
+
+        if (patients.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.className = "mq-empty-cell";
+            cell.textContent = "No patient records found for this date.";
+
+            row.appendChild(cell);
+            tbody.appendChild(row);
+
+            return;
+
+        }
+
+
+        // DISPLAY PATIENTS
+        patients.forEach(patient => {
+
+            const row = document.createElement("tr");
+
+            // QUEUE NUMBER
+            const numberCell = document.createElement("td");
+
+            const numberBadge = document.createElement("span");
+            numberBadge.className = "mq-number-badge";
+
+            numberBadge.textContent = "#" + patient.queue_number;
+
+            numberCell.appendChild(numberBadge);
+
+
+            // PATIENT NAME
+            const nameCell = document.createElement("td");
+            nameCell.textContent = patient.full_name || "—";
+
+
+            // PHONE
+            const phoneCell = document.createElement("td");
+            phoneCell.textContent = patient.phone || "—";
+
+
+            // EMAIL
+            const emailCell = document.createElement("td");
+            emailCell.textContent = patient.email || "—";
+
+
+            // STATUS
+            const statusCell = document.createElement("td");
+
+            const statusBadge = document.createElement("span");
+            statusBadge.className = "mq-patient-status";
+
+            const status = patient.status || "unknown";
+
+            statusBadge.textContent = getStatusLabel(status);
+
+            statusBadge.classList.add(
+                "history-status-" + status
+            );
+
+            statusCell.appendChild(statusBadge);
+
+
+            // BOOKING TIME
+            const timeCell = document.createElement("td");
+
+            timeCell.textContent =
+                formatBookingTime(patient.created_at);
+
+
+            row.append(
+                numberCell,
+                nameCell,
+                phoneCell,
+                emailCell,
+                statusCell,
+                timeCell
+            );
+
+            tbody.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        tbody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "mq-empty-cell";
+        cell.textContent =
+            "Unable to load patient history. Please try again.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+
+    }
+
+}
+
+
+// CHANGE HISTORY DATE
+document.getElementById("historyDate").addEventListener(
+    "change",
+    loadPatientHistory
+);
+
+
+// INITIAL LOAD
 refreshQueue();
+loadPatientHistory();
+
+
+// AUTO REFRESH CURRENT QUEUE
 setInterval(refreshQueue, 5000);
 
 </script>
 
 {% endblock %}
+```

@@ -571,6 +571,33 @@ def get_patient_queue_status(booking_id, user_id):
             "current_number": current["queue_number"] if current else None,
             "is_open": bool(control["is_open"]) if control else True
         }
+    
+
+    finally:
+        connection.close()
+def get_queue_history(queue_date):
+    connection = get_connection()
+
+    try:
+        patients = connection.execute("""
+            SELECT
+                q.id,
+                q.queue_date,
+                q.queue_number,
+                q.status,
+                q.created_at,
+                q.started_at,
+                q.completed_at,
+                u.full_name,
+                u.email,
+                u.phone
+            FROM queue_entries q
+            JOIN users u ON u.id = q.user_id
+            WHERE q.queue_date = ?
+            ORDER BY q.queue_number ASC
+        """, (queue_date,)).fetchall()
+
+        return [dict(patient) for patient in patients]
 
     finally:
         connection.close()

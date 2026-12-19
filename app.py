@@ -12,6 +12,7 @@ from werkzeug.security import (
 )
 
 from database import (
+    get_queue_history,
     init_db,
     get_clinic_settings,
     get_user_by_email,
@@ -29,6 +30,7 @@ from database import (
     skip_patient,
     set_queue_open,
     get_patient_queue_status
+
 )
 
 app = Flask(__name__)
@@ -262,7 +264,22 @@ def doctor_queue_api():
     today = date.today().isoformat()
     state = get_queue_state(today)
     return jsonify(state)
+@app.route("/doctor/api/history")
+@doctor_required
+def doctor_history_api():
+    selected_date = request.args.get("date", date.today().isoformat())
 
+    try:
+        date.fromisoformat(selected_date)
+    except ValueError:
+        return jsonify({"error": "Invalid date"}), 400
+
+    patients = get_queue_history(selected_date)
+
+    return jsonify({
+        "date": selected_date,
+        "patients": patients
+    })
 
 @app.route("/doctor/call-next", methods=["POST"])
 @doctor_required

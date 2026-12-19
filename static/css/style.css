@@ -5713,3 +5713,184 @@ html[dir="rtl"] .mq-home .mq-step-number {
         padding: 25px 20px !important;
     }
 }
+
+/* =====================================
+   MEDIQUEUE - PATIENT HISTORY
+   ===================================== */
+
+.mq-history-panel {
+    background: #FFFFFF;
+    border: 1px solid rgba(23, 59, 87, 0.09);
+    border-radius: 18px;
+    padding: 26px;
+    margin-top: 24px;
+    box-shadow: 0 8px 28px rgba(23, 59, 87, 0.045);
+    color: #263B4A;
+}
+
+.mq-history-panel .mq-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.mq-history-panel .mq-panel-heading h2 {
+    color: #173B57;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.mq-history-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.mq-history-filter label {
+    color: #263B4A;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mq-history-filter input {
+    background: #F5FAFA;
+    color: #173B57;
+    border: 1px solid #DCEAE9;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.mq-history-filter input:focus {
+    border-color: #16B8A6;
+    box-shadow: 0 0 0 3px rgba(22, 184, 166, 0.12);
+}
+
+.mq-history-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.mq-history-summary > div {
+    background: #F5FAFA;
+    border: 1px solid #E6F0EF;
+    border-radius: 14px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.mq-history-summary span {
+    display: block;
+    color: #718492;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.mq-history-summary strong {
+    display: block;
+    color: #173B57;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.mq-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #E8F0F0;
+    border-radius: 13px;
+    background: #FFFFFF;
+}
+
+.mq-history-panel .mq-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.mq-history-panel .mq-table thead {
+    background: #F5FAFA;
+}
+
+.mq-history-panel .mq-table th {
+    color: #173B57;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 15px 16px;
+    white-space: nowrap;
+    border-bottom: 1px solid #E5EEEE;
+}
+
+.mq-history-panel .mq-table td {
+    color: #526675;
+    font-size: 13px;
+    padding: 15px 16px;
+    border-bottom: 1px solid #EDF3F3;
+    white-space: nowrap;
+}
+
+.mq-history-panel .mq-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.mq-history-panel .mq-table tbody tr:hover {
+    background: #F5FAFA;
+}
+
+.mq-history-panel .mq-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.mq-history-panel .mq-empty-cell {
+    text-align: center;
+    color: #82939D;
+    padding: 35px 15px !important;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .mq-history-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .mq-history-panel {
+        padding: 17px;
+    }
+
+    .mq-history-panel .mq-panel-heading {
+        align-items: flex-start;
+    }
+
+    .mq-history-filter {
+        width: 100%;
+    }
+
+    .mq-history-filter input {
+        width: 100%;
+    }
+
+    .mq-history-summary {
+        gap: 10px;
+    }
+
+    .mq-history-summary > div {
+        padding: 14px;
+    }
+
+    .mq-history-summary strong {
+        font-size: 21px;
+    }
+}
